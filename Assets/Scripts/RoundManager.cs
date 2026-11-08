@@ -9,6 +9,7 @@ public class RoundManager : MonoBehaviour
 
     [Header("Level")]
     [SerializeField] private int level = 1;
+    private int correctWords = 0;
 
     private readonly Queue<string> recent = new Queue<string>();
     private const int Keep = 30;
@@ -57,7 +58,20 @@ public class RoundManager : MonoBehaviour
         while (recent.Count > Keep) recent.Dequeue();
 
         spawner.StartRound(round); // LetterSpawner’daki kuyruða harfleri gönderir
-        // Debug.Log($"Target: {round.target}");
+        Debug.Log($"Target: {round.target}");
+    }
+
+    public void OnCorrectWord()
+    {
+        correctWords++;
+
+        if (correctWords % 3 == 0)
+        {
+            level++;
+        }
+
+        Debug.Log($"Dogru kelime: {correctWords} | Level: {level}");
+        StartNewRound();
     }
 
     (int min, int max, int dist) GetLevelParams(int lv)

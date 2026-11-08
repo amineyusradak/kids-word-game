@@ -16,6 +16,7 @@ public class LetterSpawner : MonoBehaviour
     // 🔹 EKLEMELER: Round kuyruğu (istersen kapatmak için useRoundQueue)
     [SerializeField] private bool useRoundQueue = true;
     private readonly Queue<char> _roundQueue = new Queue<char>();
+    private WordRound _currentRound;
     static readonly CultureInfo tr = new CultureInfo("tr-TR");
 
     private float timer;
@@ -33,12 +34,17 @@ public class LetterSpawner : MonoBehaviour
     // 🔹 EKLEMELER: Dışarıdan tur başlatmak için (RoundManager vs.)
     public void StartRound(WordRound round)
     {
-        _roundQueue.Clear();
-        if (round == null || round.letters == null) return;
+        _currentRound = round;
+        FillQueue();
+    }
 
-        foreach (var c in round.letters)
+    void FillQueue()
+    {
+        _roundQueue.Clear();
+        if (_currentRound == null || _currentRound.letters == null) return;
+
+        foreach (var c in _currentRound.letters)
         {
-            // Harfleri senin sistemin büyük harfle gösterdiği için TR-upper yapıyoruz
             var up = tr.TextInfo.ToUpper(c.ToString())[0];
             _roundQueue.Enqueue(up);
         }
@@ -69,15 +75,18 @@ public class LetterSpawner : MonoBehaviour
             } while (usedColumns.Contains(col));
             usedColumns.Add(col);
 
-            float xPos = -canvasWidth / 2 + cellWidth * col + cellWidth / 2;
-            Vector3 spawnPos = spawnArea.position + new Vector3(xPos, 0f, 0f);
+            float xPos = spawnArea.rect.xMin + cellWidth * col + cellWidth / 2;
+            Vector3 spawnPos = spawnArea.TransformPoint(new Vector3(xPos, 0f, 0f));
 
             GameObject newLetter = Instantiate(letterPrefab, spawnPos, Quaternion.identity, letterParent);
 
             // Türkçe harf ve sesli ağırlık (ORJİNALİN DURUYOR)
             string sesli = "AEIİOÖUÜ";
             string sessiz = "BCÇDFGĞHJKLMNPRSŞTVYZ";
-
+            if (useRoundQueue && _roundQueue.Count == 0)
+            {
+                FillQueue();
+            }
             // 🔹 DEĞİŞİKLİK: Önce kuyruktan çek; boşsa eski rastgele mantık
             char harf;
             if (useRoundQueue && _roundQueue.Count > 0)

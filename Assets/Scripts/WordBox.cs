@@ -12,6 +12,8 @@ public class WordBox : MonoBehaviour
     [SerializeField] private Color correctWord;
     public GameManager gameManager;
 
+    [SerializeField] private RoundManager roundManager;
+
     // 🔹 EKLENTİ: Dış sözlük desteğini aç/kapat
     [SerializeField] private bool useExternalDictionary = true;
     // 🔹 EKLENTİ: İstersen kendi renk paletini kullan
@@ -93,6 +95,7 @@ public class WordBox : MonoBehaviour
                 feedbackText.text = "DOĞRU KELİME";
                 feedbackText.color = usePaletteColors ? correctWord : Color.green;
                 if (gameManager != null) gameManager.AddScore(10);
+                if (roundManager != null) roundManager.OnCorrectWord();
             }
             else
             {
