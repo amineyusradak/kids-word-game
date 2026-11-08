@@ -62,4 +62,23 @@ public class FinishLineTrigger : MonoBehaviour
         if (boomAudioSource != null)
             boomAudioSource.Play();
     }
+    [Header("Bitis Cizgisi")]
+        [SerializeField] private RectTransform finishLineImage;
+
+private void Start()
+    {
+        if (finishLineImage == null) return;
+
+        Canvas.ForceUpdateCanvases();
+
+        Vector3[] corners = new Vector3[4];
+        finishLineImage.GetWorldCorners(corners);
+
+        transform.position = (corners[0] + corners[2]) / 2f;
+
+        BoxCollider2D box = GetComponent<BoxCollider2D>();
+        box.offset = Vector2.zero;
+        box.size = new Vector2(corners[2].x - corners[0].x, corners[2].y - corners[0].y);
+    }
+
 }

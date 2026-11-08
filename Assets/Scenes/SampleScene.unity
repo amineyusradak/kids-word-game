@@ -2760,6 +2760,7 @@ MonoBehaviour:
   jumpDuration: 0.5
   rotationAmount: 180
   boomAudioSource: {fileID: 0}
+  finishLineImage: {fileID: 1863236702}
 --- !u!61 &1059443113
 BoxCollider2D:
   m_ObjectHideFlags: 0
