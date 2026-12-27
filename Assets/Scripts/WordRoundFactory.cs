@@ -39,6 +39,19 @@ public static class WordRoundFactory
         }
         return wr;
     }
+    public static WordRound CreateFor(string target, int distractors)
+{
+    var wr = new WordRound { target = target };
+    foreach (var ch in target) wr.letters.Add(ch);
+    for (int i = 0; i < distractors; i++) wr.letters.Add(WeightedPick(weights));
+
+    for (int i = wr.letters.Count - 1; i > 0; i--)
+    {
+        int j = rng.Next(i + 1);
+        (wr.letters[i], wr.letters[j]) = (wr.letters[j], wr.letters[i]);
+    }
+    return wr;
+}
 
     static string Pick(ICollection<string> set)
     {

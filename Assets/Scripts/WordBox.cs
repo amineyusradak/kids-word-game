@@ -89,6 +89,7 @@ public class WordBox : MonoBehaviour
                 isValid = TRWords.All.Contains(wordToCheck);
             else
                 isValid = validWords.Contains(wordToCheck);
+            if (roundManager != null) isValid = wordToCheck == roundManager.CurrentTarget;
 
             if (isValid)
             {

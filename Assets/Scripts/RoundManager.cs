@@ -1,64 +1,62 @@
-using System.Collections.Generic;
+using System.Globalization;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class RoundManager : MonoBehaviour
 {
-    [Header("Refs (Inspector’dan atabilir ya da auto-wire)")]
+    [Header("Baglantilar")]
     [SerializeField] private LetterSpawner spawner;
     [SerializeField] private WordBox wordBox;
 
+    [Header("Resim ipucu")]
+    [SerializeField] private Image wordImage;
+    [SerializeField] private TMP_Text hintText;
+
     [Header("Level")]
     [SerializeField] private int level = 1;
-    private int correctWords = 0;
 
-    private readonly Queue<string> recent = new Queue<string>();
-    private const int Keep = 30;
+    public string CurrentTarget { get; private set; }
+
+    private static readonly CultureInfo tr = new CultureInfo("tr-TR");
+    private int correctWords = 0;
+    private Sprite[] pictures;
+    private int lastIndex = -1;
 
     void Awake()
     {
-        // Dış sözlük (Resources/words_tr.txt) yüklensin
         TRWords.Load();
-
-        // Oto-bağla (Inspector boşsa)
-        if (!spawner) spawner = FindObjectOfType<LetterSpawner>(true);
-        if (!wordBox) wordBox = FindObjectOfType<WordBox>(true);
+        pictures = Resources.LoadAll<Sprite>("WordImages");
     }
 
     void Start()
     {
-        if (!spawner || !wordBox)
+        if (!spawner || !wordBox || !wordImage || !hintText || pictures.Length == 0)
         {
-            Debug.LogError("[RoundManager] Spawner veya WordBox bulunamadı. Inspector’dan sürükle veya sahnede var mı kontrol et.");
+            Debug.LogError("[RoundManager] Inspector'da bos kutu var ya da WordImages klasorunde resim yok.");
             return;
         }
 
         StartNewRound();
     }
 
-    // Editörde değer değişince de auto-wire dene
-    void OnValidate()
-    {
-        if (!spawner) spawner = FindObjectOfType<LetterSpawner>(true);
-        if (!wordBox) wordBox = FindObjectOfType<WordBox>(true);
-    }
-
-    [ContextMenu("Start New Round (Manual)")]
     public void StartNewRound()
     {
-        var p = GetLevelParams(level);
-
-        WordRound round;
-        int guard = 0;
+        // Ayni resim art arda gelmesin
+        int index;
         do
         {
-            round = WordRoundFactory.Create(p.min, p.max, p.dist);
-        } while (recent.Contains(round.target) && guard++ < 20);
+            index = Random.Range(0, pictures.Length);
+        } while (pictures.Length > 1 && index == lastIndex);
+        lastIndex = index;
 
-        recent.Enqueue(round.target);
-        while (recent.Count > Keep) recent.Dequeue();
+        // Resmin adi = hedef kelime
+        CurrentTarget = pictures[index].name;
+        wordImage.sprite = pictures[index];
+        hintText.text = BuildHint(CurrentTarget);
 
-        spawner.StartRound(round); // LetterSpawner’daki kuyruğa harfleri gönderir
-        Debug.Log($"Target: {round.target}");
+        spawner.StartRound(WordRoundFactory.CreateFor(CurrentTarget, GetDistractorCount(level)));
+        Debug.Log($"Target: {CurrentTarget}");
     }
 
     public void OnCorrectWord()
@@ -74,11 +72,20 @@ public class RoundManager : MonoBehaviour
         StartNewRound();
     }
 
-    (int min, int max, int dist) GetLevelParams(int lv)
+    // "kedi" -> "K _ _ _"
+    string BuildHint(string word)
     {
-        if (lv < 3) return (3, 5, 2);
-        if (lv < 6) return (4, 6, 3);
-        if (lv < 10) return (5, 7, 4);
-        return (6, 8, 5);
+        string hint = word.Substring(0, 1).ToUpper(tr);
+        for (int i = 1; i < word.Length; i++) hint += " _";
+        return hint;
+    }
+
+    // Level arttikca daha cok yanlis harf duser
+    int GetDistractorCount(int lv)
+    {
+        if (lv < 3) return 2;
+        if (lv < 6) return 3;
+        if (lv < 10) return 4;
+        return 5;
     }
 }
