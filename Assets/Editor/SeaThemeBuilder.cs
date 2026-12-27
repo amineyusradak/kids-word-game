@@ -12,6 +12,9 @@ public static class SeaThemeBuilder
     const string Ui = "Assets/Art/Arayuz/";
     const string OutlinePath = Ui + "YaziKonturlu.mat";
 
+    // Balon govdesinin merkezi, resmin ortasindan bu kadar yukarida (resim yuksekliginin orani)
+    const float BodyOffset = 0.1875f;
+
     static readonly Color Navy = new Color32(10, 70, 120, 255);
 
     [MenuItem("Kelime Oyunu/Deniz Tarzini Uygula")]
@@ -46,17 +49,15 @@ public static class SeaThemeBuilder
         Transform canvas = FindCanvas();
 
         SetBackground(canvas.Find("Background"));
-        AddFish(canvas, "Fish1", "Balik1", -300, -130, 1);
-        AddFish(canvas, "Fish2", "Balik2", 300, -230, -1);
+        AddSeaLife(canvas);
 
-        Bubble(canvas, "Balloon1", "A", new Color32(255, 105, 120, 255), -320, 60, 1.5f);
-        Bubble(canvas, "Balloon2", "C", new Color32(75, 135, 240, 255), 320, 30, 2f);
-        Bubble(canvas, "Balloon3", "B", new Color32(255, 165, 45, 255), 0, 170, 1.8f);
+        MenuBalloon(canvas, "Balloon1", "A", "Kirmizi", -310, 60, 1.9f);
+        MenuBalloon(canvas, "Balloon2", "C", "Mavi", 310, 40, 2.3f);
+        MenuBalloon(canvas, "Balloon3", "B", "Turuncu", 0, 170, 2.1f);
 
         var title = canvas.Find("TitleText").GetComponent<TMP_Text>();
-        title.text = "Kelime\nBalonu";
-        Place(title.rectTransform, 0, 590, 1000, 460);
-        Style(title, 200, Color.white, TextAlignmentOptions.Center);
+        Place(title.rectTransform, 0, 640, 760, 320); // oyunun adi: yazi Inspector'dan degisir
+        Style(title, 135, Color.white, TextAlignmentOptions.Center);
         title.fontSharedMaterial = outline;
         title.lineSpacing = -20;
 
@@ -72,18 +73,16 @@ public static class SeaThemeBuilder
         EditorSceneManager.SaveScene(scene);
     }
 
-    static void Bubble(Transform canvas, string name, string letter, Color color, float x, float y, float duration)
+    static void MenuBalloon(Transform canvas, string name, string letter, string sprite, float x, float y, float duration)
     {
         Image image = GetOrAddImage(canvas, name);
-        SetSprite(image, World + "HarfBalonu.png", color);
+        SetSprite(image, World + "Balonlar/" + sprite + ".png", Color.white);
         image.raycastTarget = false;
-        Place(image.rectTransform, x, y, 240, 240);
+        Place(image.rectTransform, x, y, 240, 400);
 
-        var move = image.GetComponent<FloatUpDown>();
-        if (!move) move = image.gameObject.AddComponent<FloatUpDown>();
-        var so = new SerializedObject(move);
-        so.FindProperty("duration").floatValue = duration;
-        so.ApplyModifiedPropertiesWithoutUndo();
+        var old = image.GetComponent<FloatUpDown>();
+        if (old) Object.DestroyImmediate(old);
+        Move(image.gameObject, 0, 35, 5, duration);
 
         Transform child = image.transform.Find("Harf");
         TMP_Text text = child
@@ -91,8 +90,68 @@ public static class SeaThemeBuilder
             : NewRect(image.transform, "Harf").gameObject.AddComponent<TextMeshProUGUI>();
         text.text = letter;
         text.raycastTarget = false;
-        Place(text.rectTransform, 0, 0, 200, 200);
+        Place(text.rectTransform, 0, BodyOffset * 400, 180, 180);
         Style(text, 120, Color.white, TextAlignmentOptions.Center);
+    }
+
+    // ---------- DENIZ CANLILARI (iki ekranda ayni) ----------
+    static void AddSeaLife(Transform canvas)
+    {
+        foreach (string name in new[] { "Fish1", "Fish2" })
+        {
+            Transform old = canvas.Find(name);
+            if (old) Object.DestroyImmediate(old.gameObject);
+        }
+
+        Transform background = canvas.GetChild(0);
+        Transform sea = background.Find("SeaLife");
+        if (sea) Object.DestroyImmediate(sea.gameObject);
+
+        // Ayri Canvas: canlilar hareket edince ekranin geri kalani yeniden cizilmez
+        RectTransform root = NewRect(background, "SeaLife");
+        root.anchorMin = Vector2.zero;
+        root.anchorMax = Vector2.one;
+        root.sizeDelta = Vector2.zero;
+        root.gameObject.AddComponent<Canvas>();
+
+        //     resim           x      y      gen  yuk  yon  yuz  bob tilt sure
+        Creature(root, "Yosun1",       0.06f, 0.15f, 110, 420, 1, 0, 0, 5, 2.6f);
+        Creature(root, "Yosun2",       0.14f, 0.15f, 110, 320, -1, 0, 0, 6, 2.1f);
+        Creature(root, "Yosun1",       0.94f, 0.15f, 110, 440, -1, 0, 0, 5, 2.4f);
+        Creature(root, "Yosun2",       0.86f, 0.15f, 110, 330, 1, 0, 0, 6, 2.9f);
+        Creature(root, "Balik1",       0.14f, 0.43f, 150, 87, 1, 620, 18, 0, 2.6f);
+        Creature(root, "Balik2",       0.88f, 0.36f, 135, 78, -1, 560, 22, 0, 3.1f);
+        Creature(root, "Balik3",       0.20f, 0.27f, 120, 69, 1, 480, 14, 0, 2.2f);
+        Creature(root, "Kaplumbaga",   0.80f, 0.66f, 190, 122, -1, 500, 20, 3, 5f);
+        Creature(root, "Denizanasi",   0.12f, 0.60f, 125, 180, 1, 0, 70, 4, 3.4f);
+    }
+
+    static void Creature(Transform sea, string sprite, float x, float y, float w, float h, int direction,
+        float swim, float bob, float tilt, float duration)
+    {
+        Image image = NewRect(sea, sprite).gameObject.AddComponent<Image>();
+        SetSprite(image, World + sprite + ".png", Color.white);
+        image.raycastTarget = false;
+
+        RectTransform rect = image.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(x, y);
+        rect.pivot = sprite.StartsWith("Yosun") ? new Vector2(0.5f, 0f) : new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(w, h);
+        rect.localScale = new Vector3(direction, 1, 1);
+        Move(image.gameObject, swim, bob, tilt, duration);
+    }
+
+    static void Move(GameObject go, float swim, float bob, float tilt, float duration)
+    {
+        var move = go.GetComponent<GentleMove>();
+        if (!move) move = go.AddComponent<GentleMove>();
+        var so = new SerializedObject(move);
+        so.FindProperty("swim").floatValue = swim;
+        so.FindProperty("bob").floatValue = bob;
+        so.FindProperty("tilt").floatValue = tilt;
+        so.FindProperty("duration").floatValue = duration;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // ---------- OYUN EKRANI ----------
@@ -102,12 +161,16 @@ public static class SeaThemeBuilder
         Transform canvas = FindCanvas();
 
         SetBackground(canvas.Find("Image"));
-        AddFish(canvas, "Fish1", "Balik1", -300, 80, 1);
-        AddFish(canvas, "Fish2", "Balik2", 300, -260, -1);
+        AddSeaLife(canvas);
 
-        AddCard(canvas, "TimerCard", 3, -380, 862, 290, 130);
-        AddCard(canvas, "ScoreCard", 4, -75, 862, 290, 130);
-        AddCard(canvas, "HintCard", 5, 0, 610, 1000, 270);
+        // Dusen balonlar da ayri Canvas'ta: telefonda daha az is
+        Transform letters = canvas.Find("LetterParent");
+        if (!letters.GetComponent<Canvas>()) letters.gameObject.AddComponent<Canvas>();
+        if (!letters.GetComponent<GraphicRaycaster>()) letters.gameObject.AddComponent<GraphicRaycaster>();
+
+        AddCard(canvas, "TimerCard", 1, -380, 862, 290, 130);
+        AddCard(canvas, "ScoreCard", 2, -75, 862, 290, 130);
+        AddCard(canvas, "HintCard", 3, 0, 610, 1000, 270);
 
         // Sure ve puan
         var game = Object.FindAnyObjectByType<GameManager>();
@@ -206,13 +269,15 @@ public static class SeaThemeBuilder
         GameObject root = PrefabUtility.LoadPrefabContents(path);
 
         var image = root.transform.Find("BalloonBackground").GetComponent<Image>();
-        SetSprite(image, World + "HarfBalonu.png", image.color);
-        image.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        Place(image.rectTransform, 0, 0, 200, 200);
+        SetSprite(image, World + "Balonlar/Kirmizi.png", Color.white); // renk oyunda rastgele secilir
+        Place(image.rectTransform, 0, 0, 204, 340);
+        image.rectTransform.pivot = new Vector2(0.5f, 0.5f + BodyOffset); // govdenin ortasindan sallansin
+        image.rectTransform.anchoredPosition = Vector2.zero;
+        Move(image.gameObject, 0, 0, 7, 1.3f);
 
         var text = root.transform.Find("Text (TMP)").GetComponent<TMP_Text>();
         Place(text.rectTransform, 0, 0, 170, 170);
-        Style(text, 105, Color.white, TextAlignmentOptions.Center);
+        Style(text, 100, Color.white, TextAlignmentOptions.Center);
         text.raycastTarget = false;
 
         PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -242,16 +307,6 @@ public static class SeaThemeBuilder
         fitter.aspectRatio = 1080f / 1920f;
         fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
         target.SetAsFirstSibling();
-    }
-
-    static void AddFish(Transform canvas, string name, string sprite, float x, float y, float direction)
-    {
-        Image image = GetOrAddImage(canvas, name);
-        SetSprite(image, World + sprite + ".png", Color.white);
-        image.raycastTarget = false;
-        Place(image.rectTransform, x, y, 180, 104);
-        image.transform.localScale = new Vector3(direction, 1, 1);
-        image.transform.SetSiblingIndex(1);
     }
 
     static void AddCard(Transform parent, string name, int index, float x, float y, float w, float h)

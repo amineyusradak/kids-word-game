@@ -106,40 +106,11 @@ public class LetterSpawner : MonoBehaviour
                 textComp.text = harf.ToString();
             }
 
-            // 🔹 RENK EKLEME BAŞLANGIÇ (ORJİNALİN DURUYOR)
-            UnityEngine.UI.Image bgImage = newLetter.GetComponentInChildren<UnityEngine.UI.Image>();
-            if (bgImage != null)
-            {
-                Color balonRenk = GetRandomColor();
-                bgImage.color = balonRenk;
-
-                // Yazı rengi kontrast kontrolü
-                float brightness = (balonRenk.r * 0.299f + balonRenk.g * 0.587f + balonRenk.b * 0.114f);
-                if (textComp != null)
-                    textComp.color = brightness < 0.5f ? Color.white : Color.black;
-            }
-            // 🔹 RENK EKLEME BİTİŞ (ORJİNAL)
-
             Rigidbody2D rb = newLetter.GetComponent<Rigidbody2D>();
             if (rb != null)
             {
                 rb.linearVelocity = new Vector2(0, -fallSpeed);
             }
         }
-    }
-
-    Color GetRandomColor()
-    {
-        Color[] renkler = new Color[]
-        {
-            new Color32(255, 105, 180, 255),   // Pembe
-            new Color32(173, 216, 230, 255),   // Bebek mavisi
-            new Color32(255, 69, 58, 255),     // Kırmızı
-            new Color32(255, 165, 0, 255),     // Turuncu
-            new Color32(255, 192, 203, 255),   // Pastel pembe
-            new Color32(135, 206, 235, 255)    // Sky blue
-        };
-
-        return renkler[Random.Range(0, renkler.Length)];
     }
 }
