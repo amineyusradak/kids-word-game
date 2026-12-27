@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class RoundManager : MonoBehaviour
 {
-    [Header("Refs (Inspector’dan atabilir ya da auto-wire)")]
+    [Header("Refs (Inspectorâ€™dan atabilir ya da auto-wire)")]
     [SerializeField] private LetterSpawner spawner;
     [SerializeField] private WordBox wordBox;
 
@@ -16,10 +16,10 @@ public class RoundManager : MonoBehaviour
 
     void Awake()
     {
-        // Dış sözlük (Resources/words_tr.txt) yüklensin
+        // DÄ±ÅŸ sÃ¶zlÃ¼k (Resources/words_tr.txt) yÃ¼klensin
         TRWords.Load();
 
-        // Oto-bağla (Inspector boşsa)
+        // Oto-baÄŸla (Inspector boÅŸsa)
         if (!spawner) spawner = FindObjectOfType<LetterSpawner>(true);
         if (!wordBox) wordBox = FindObjectOfType<WordBox>(true);
     }
@@ -28,14 +28,14 @@ public class RoundManager : MonoBehaviour
     {
         if (!spawner || !wordBox)
         {
-            Debug.LogError("[RoundManager] Spawner veya WordBox bulunamadı. Inspector’dan sürükle veya sahnede var mı kontrol et.");
+            Debug.LogError("[RoundManager] Spawner veya WordBox bulunamadÄ±. Inspectorâ€™dan sÃ¼rÃ¼kle veya sahnede var mÄ± kontrol et.");
             return;
         }
 
         StartNewRound();
     }
 
-    // Editörde değer değişince de auto-wire dene
+    // EditÃ¶rde deÄŸer deÄŸiÅŸince de auto-wire dene
     void OnValidate()
     {
         if (!spawner) spawner = FindObjectOfType<LetterSpawner>(true);
@@ -57,7 +57,7 @@ public class RoundManager : MonoBehaviour
         recent.Enqueue(round.target);
         while (recent.Count > Keep) recent.Dequeue();
 
-        spawner.StartRound(round); // LetterSpawner’daki kuyruğa harfleri gönderir
+        spawner.StartRound(round); // LetterSpawnerâ€™daki kuyruÄŸa harfleri gÃ¶nderir
         Debug.Log($"Target: {round.target}");
     }
 

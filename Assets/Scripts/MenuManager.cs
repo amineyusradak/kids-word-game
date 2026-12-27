@@ -10,7 +10,7 @@ public class MenuManager : MonoBehaviour
     public Button restartButton;
     public Button soundToggleButton;
     public Button menuToggleButton;
-    public Button closeButton; // Menü içindeki geri/kapat butonu
+    public Button closeButton; // MenÃ¼ iÃ§indeki geri/kapat butonu
 
     private bool isMenuOpen = false;
     private bool isSoundOn = true;
@@ -33,7 +33,7 @@ public class MenuManager : MonoBehaviour
         if (soundToggleButton != null)
             soundToggleButton.onClick.AddListener(ToggleSound);
 
-        // Menü başlangıçta kapalı
+        // MenÃ¼ baÅŸlangÄ±Ã§ta kapalÄ±
         menuPanel.SetActive(false);
         blurPanel.SetActive(false);
     }

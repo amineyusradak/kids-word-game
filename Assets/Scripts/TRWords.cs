@@ -14,7 +14,7 @@ public static class TRWords
         if (loaded) return;
 
         var ta = Resources.Load<TextAsset>("words_tr"); // Assets/Resources/words_tr.txt
-        if (ta == null) { Debug.LogError("words_tr.txt bulunamadý (Assets/Resources)"); return; }
+        if (ta == null) { Debug.LogError("words_tr.txt bulunamadÄ± (Assets/Resources)"); return; }
 
         var lines = ta.text.Split(new[] { '\r', '\n' }, System.StringSplitOptions.RemoveEmptyEntries);
 
@@ -35,7 +35,7 @@ public static class TRWords
 
     static bool OnlyTurkishLetters(string s)
     {
-        const string ok = "abcçdefgðhýijklmnoöprsþtuüvyz";
+        const string ok = "abcÃ§defgÄŸhÄ±ijklmnoÃ¶prsÅŸtuÃ¼vyz";
         foreach (var ch in s) if (ok.IndexOf(ch) < 0) return false;
         return true;
     }

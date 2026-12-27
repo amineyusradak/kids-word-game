@@ -11,12 +11,12 @@ public static class WordRoundFactory
 {
     static System.Random rng = new System.Random();
 
-    // Türkçe harf aðýrlýklarý (dikkat daðýtýcý için)
+    // TÃ¼rkÃ§e harf aÄŸÄ±rlÄ±klarÄ± (dikkat daÄŸÄ±tÄ±cÄ± iÃ§in)
     static readonly (char c, int w)[] weights = new (char, int)[] {
-        ('a',12),('e',9),('i',8),('ý',4),('n',7),('r',7),('l',6),
+        ('a',12),('e',9),('i',8),('Ä±',4),('n',7),('r',7),('l',6),
         ('k',5),('d',5),('t',5),('m',4),('u',4),('s',4),('y',4),
-        ('o',3),('b',3),('ç',2),('g',2),('z',2),('h',2),('þ',2),
-        ('p',2),('v',1),('ö',1),('ü',2),('ð',1)
+        ('o',3),('b',3),('Ã§',2),('g',2),('z',2),('h',2),('ÅŸ',2),
+        ('p',2),('v',1),('Ã¶',1),('Ã¼',2),('ÄŸ',1)
     };
 
     public static WordRound Create(int minLen = 3, int maxLen = 7, int distractors = 3)
@@ -31,7 +31,7 @@ public static class WordRoundFactory
         foreach (var ch in target) wr.letters.Add(ch);
         for (int i = 0; i < distractors; i++) wr.letters.Add(WeightedPick(weights));
 
-        // karýþtýr
+        // karÄ±ÅŸtÄ±r
         for (int i = wr.letters.Count - 1; i > 0; i--)
         {
             int j = rng.Next(i + 1);
