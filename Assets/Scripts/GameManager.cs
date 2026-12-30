@@ -10,6 +10,7 @@ public class GameManager : MonoBehaviour
     public TMP_Text gameOverMessage;
     public GameObject restartButton; // atanmasa da sorun yok
 
+    [SerializeField] private bool useTimer = false; // sure kapali
     private float timeRemaining = 120f;
     private int score = 0;
     private bool isGameOver = false;
@@ -24,7 +25,7 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
-        if (isGameOver) return;
+        if (!useTimer || isGameOver) return;
 
         timeRemaining -= Time.deltaTime;
         UpdateTimerText();

@@ -1,6 +1,7 @@
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class RoundManager : MonoBehaviour
@@ -13,8 +14,9 @@ public class RoundManager : MonoBehaviour
     [SerializeField] private Image wordImage;
     [SerializeField] private TMP_Text hintText;
 
-    [Header("Level")]
-    [SerializeField] private int level = 1;
+    [Header("Bolum")]
+    [SerializeField] private TMP_Text progressText;
+    [SerializeField] private int wordsPerSection = 5;
 
     public string CurrentTarget { get; private set; }
 
@@ -31,7 +33,7 @@ public class RoundManager : MonoBehaviour
 
     void Start()
     {
-        if (!spawner || !wordBox || !wordImage || !hintText || pictures.Length == 0)
+        if (!spawner || !wordBox || !wordImage || !hintText || !progressText || pictures.Length == 0)
         {
             Debug.LogError("[RoundManager] Inspector'da bos kutu var ya da WordImages klasorunde resim yok.");
             return;
@@ -53,9 +55,10 @@ public class RoundManager : MonoBehaviour
         // Resmin adi = hedef kelime
         CurrentTarget = pictures[index].name;
         wordImage.sprite = pictures[index];
-        hintText.text = BuildHint(CurrentTarget);
+          ShowTyped("");
+        progressText.text = $"Kelime {correctWords + 1}/{wordsPerSection}";
 
-        spawner.StartRound(WordRoundFactory.CreateFor(CurrentTarget, GetDistractorCount(level)));
+        spawner.StartRound(WordRoundFactory.CreateFor(CurrentTarget, GetDistractorCount(GameProgress.Current)));
         Debug.Log($"Target: {CurrentTarget}");
     }
 
@@ -63,24 +66,33 @@ public class RoundManager : MonoBehaviour
     {
         correctWords++;
 
-        if (correctWords % 3 == 0)
+        // Bolum bitti: kaydet ve acilis ekranina don
+        if (correctWords >= wordsPerSection)
         {
-            level++;
+            GameProgress.CompleteSection();
+            SceneManager.LoadScene("MainMenu");
+            return;
         }
 
-        Debug.Log($"Dogru kelime: {correctWords} | Level: {level}");
         StartNewRound();
     }
 
-    // "kedi" -> "K _ _ _"
-    string BuildHint(string word)
+        // Toplanan harfleri bosluklara yazar: "K E _ _"
+    public void ShowTyped(string typed)
     {
-        string hint = word.Substring(0, 1).ToUpper(tr);
-        for (int i = 1; i < word.Length; i++) hint += " _";
-        return hint;
+        string text = typed;
+
+        // Hic harf yokken ilk harf soluk gorunur: ipucu
+        if (typed == "")
+            text = "<alpha=#55>" + CurrentTarget.Substring(0, 1).ToUpper(tr) + "<alpha=#FF>";
+
+        int shown = Mathf.Max(typed.Length, 1);
+        text += new string('_', CurrentTarget.Length - shown);
+
+        hintText.text = "<cspace=0.25em>" + text;
     }
 
-    // Level arttikca daha cok yanlis harf duser
+    // Bolum arttikca daha cok yanlis harf duser
     int GetDistractorCount(int lv)
     {
         if (lv < 3) return 2;
